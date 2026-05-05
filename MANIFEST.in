@@ -1,0 +1,6 @@
+include README.md CHANGELOG.md
+exclude README-PUBLISH.md
+include LICENSE
+include credytapi/py.typed
+recursive-include tests *.py
+recursive-include samples *.py *.md
