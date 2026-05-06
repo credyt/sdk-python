@@ -10,8 +10,7 @@ from .._utils.model_base import Model as _Model, rest_field
 from ._enums import SubscriptionStatus
 
 if TYPE_CHECKING:
-    from .. import models as _models
-    from ..productcatalog import models as _productcatalog_models2
+    from .. import _types, models as _models
 
 
 class AccountContext(_Model):
@@ -179,6 +178,172 @@ class AssetRates(_Model):
         *,
         source: str,
         schedule: list["_models.AssetExchangeRate"],
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CollectionMethodBase(_Model):
+    """CollectionMethodBase.
+
+    :ivar timing: When the collection should occur. Is either a Literal["in_advance"] type or a
+     Literal["in_arrears"] type.
+    :vartype timing: str or str
+    """
+
+    timing: Optional[Literal["in_advance", "in_arrears"]] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """When the collection should occur. Is either a Literal[\"in_advance\"] type or a
+     Literal[\"in_arrears\"] type."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        timing: Optional[Literal["in_advance", "in_arrears"]] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class BalanceCollection(CollectionMethodBase):
+    """BalanceCollection.
+
+    :ivar timing: When the collection should occur. Is either a Literal["in_advance"] type or a
+     Literal["in_arrears"] type.
+    :vartype timing: str or str
+    :ivar type: Required. Default value is "balance".
+    :vartype type: str
+    :ivar address: The address from which fees should be deducted. Defaults to the default account
+     of the billing currency/asset.
+    :vartype address: str
+    """
+
+    type: Literal["balance"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Required. Default value is \"balance\"."""
+    address: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The address from which fees should be deducted. Defaults to the default account of the billing
+     currency/asset."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        timing: Optional[Literal["in_advance", "in_arrears"]] = None,
+        address: Optional[str] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.type: Literal["balance"] = "balance"
+
+
+class CalculatedFee(_Model):
+    """CalculatedFee.
+
+    :ivar price_id: The ID of the price to which this fee relates. Required.
+    :vartype price_id: str
+    :ivar price_name: The name of the price to which this fee relates. Required.
+    :vartype price_name: str
+    :ivar currency: The billing currency. Required.
+    :vartype currency: str
+    :ivar usage_id: The identifier of the priced usage event. Required.
+    :vartype usage_id: str
+    :ivar event_type: The usage event type that was matched. Required.
+    :vartype event_type: str
+    :ivar dimensions: The dimensions that were matched.
+    :vartype dimensions: dict[str, str]
+    :ivar usage_type: How usage was measured. Required. Known values are: "unit", "volume",
+     "unit_and_volume", and "custom".
+    :vartype usage_type: str or ~credytapi.models.UsageType
+    :ivar volume_field: The event field used to determine the billable volume.
+    :vartype volume_field: str
+    :ivar input_volume: The volume used for calculation.
+    :vartype input_volume: int
+    :ivar unit_price: The unit price for unit-based usage pricing.
+    :vartype unit_price: int
+    :ivar volume_rate: The rate for volume-based usage pricing.
+    :vartype volume_rate: int
+    :ivar package_size: Number of volume units per package.
+    :vartype package_size: int
+    :ivar description: The fee description presented to the customer.
+    :vartype description: str
+    :ivar amount: The fee amount in the billing currency. Required.
+    :vartype amount: int
+    """
+
+    price_id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The ID of the price to which this fee relates. Required."""
+    price_name: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The name of the price to which this fee relates. Required."""
+    currency: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The billing currency. Required."""
+    usage_id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The identifier of the priced usage event. Required."""
+    event_type: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The usage event type that was matched. Required."""
+    dimensions: Optional[dict[str, str]] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The dimensions that were matched."""
+    usage_type: Union[str, "_models.UsageType"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """How usage was measured. Required. Known values are: \"unit\", \"volume\", \"unit_and_volume\",
+     and \"custom\"."""
+    volume_field: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The event field used to determine the billable volume."""
+    input_volume: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The volume used for calculation."""
+    unit_price: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unit price for unit-based usage pricing."""
+    volume_rate: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The rate for volume-based usage pricing."""
+    package_size: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Number of volume units per package."""
+    description: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The fee description presented to the customer."""
+    amount: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The fee amount in the billing currency. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        price_id: str,
+        price_name: str,
+        currency: str,
+        usage_id: str,
+        event_type: str,
+        usage_type: Union[str, "_models.UsageType"],
+        amount: int,
+        dimensions: Optional[dict[str, str]] = None,
+        volume_field: Optional[str] = None,
+        input_volume: Optional[int] = None,
+        unit_price: Optional[int] = None,
+        volume_rate: Optional[int] = None,
+        package_size: Optional[int] = None,
+        description: Optional[str] = None,
     ) -> None: ...
 
     @overload
@@ -397,6 +562,126 @@ class CreateAccountResponse(_Model):
         super().__init__(*args, **kwargs)
 
 
+class CreateAdjustmentRequest(_Model):
+    """Represents a request for an adjustment to an account's balance.
+
+    :ivar transaction_id: The unique ID for the adjustment transaction. Requests with the same ID
+     will be idempotent. Required.
+    :vartype transaction_id: str
+    :ivar account_name: The name of the account to make the adjustment against.
+    :vartype account_name: str
+    :ivar asset: The asset of the adjustment. Required.
+    :vartype asset: str
+    :ivar amount: The adjustment amount. Specify a positive amount to credit the account and a
+     negative amount to debit the account. Required.
+    :vartype amount: ~decimal.Decimal
+    :ivar description: A description that will be displayed to the customer.
+    :vartype description: str
+    :ivar reason: The reason for the adjustment. Required. Known values are: "gift",
+     "external_topup", "external_refund", and "other".
+    :vartype reason: str or ~credytapi.models.AdjustmentReason
+    :ivar effective_at: For credit adjustments, the UTC date and time when the generated credit
+     grant will be effective from.
+    :vartype effective_at: ~datetime.datetime
+    :ivar expires_at: For credit adjustments, the UTC date and time when the generated credit grant
+     will expire.
+    :vartype expires_at: ~datetime.datetime
+    :ivar metadata: Additional context about the adjustment.
+    :vartype metadata: dict[str, str]
+    """
+
+    transaction_id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique ID for the adjustment transaction. Requests with the same ID will be idempotent.
+     Required."""
+    account_name: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The name of the account to make the adjustment against."""
+    asset: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The asset of the adjustment. Required."""
+    amount: decimal.Decimal = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The adjustment amount. Specify a positive amount to credit the account and a negative amount to
+     debit the account. Required."""
+    description: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """A description that will be displayed to the customer."""
+    reason: Union[str, "_models.AdjustmentReason"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """The reason for the adjustment. Required. Known values are: \"gift\", \"external_topup\",
+     \"external_refund\", and \"other\"."""
+    effective_at: Optional[datetime.datetime] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """For credit adjustments, the UTC date and time when the generated credit grant will be effective
+     from."""
+    expires_at: Optional[datetime.datetime] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """For credit adjustments, the UTC date and time when the generated credit grant will expire."""
+    metadata: Optional[dict[str, str]] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Additional context about the adjustment."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        transaction_id: str,
+        asset: str,
+        amount: decimal.Decimal,
+        reason: Union[str, "_models.AdjustmentReason"],
+        account_name: Optional[str] = None,
+        description: Optional[str] = None,
+        effective_at: Optional[datetime.datetime] = None,
+        expires_at: Optional[datetime.datetime] = None,
+        metadata: Optional[dict[str, str]] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CreateAdjustmentResponse(_Model):
+    """CreateAdjustmentResponse.
+
+    :ivar id: Your unique ID for the adjustment transaction. Requests with the same ID will be
+     idempotent. Required.
+    :vartype id: str
+    :ivar created_at: The UTC date and time that the transaction was created. Required.
+    :vartype created_at: ~datetime.datetime
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Your unique ID for the adjustment transaction. Requests with the same ID will be idempotent.
+     Required."""
+    created_at: datetime.datetime = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The UTC date and time that the transaction was created. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        created_at: datetime.datetime,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
 class CreateAssetRequest(_Model):
     """CreateAssetRequest.
 
@@ -486,6 +771,97 @@ class CreateAssetResponse(_Model):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+
+
+class CreateChargeRequest(_Model):
+    """CreateChargeRequest.
+
+    :ivar transaction_id: Your unique ID for the charge transaction. Requests with the same ID will
+     be idempotent. Required.
+    :vartype transaction_id: str
+    :ivar account_name: The name of the account to make the adjustment against.
+    :vartype account_name: str
+    :ivar asset: The asset of the adjustment. Required.
+    :vartype asset: str
+    :ivar subject: The subject to which this charge relates. This allows for additional context to
+     be shared within Credyt.
+    :vartype subject: str
+    :ivar description: A description that will be displayed to the customer.
+    :vartype description: str
+    :ivar metadata: Additional context about the charge.
+    :vartype metadata: dict[str, str]
+    :ivar input_units: The number of units used for calculation.
+    :vartype input_units: int
+    :ivar input_volume: The volume used for calculation.
+    :vartype input_volume: int
+    :ivar unit_price: The unit price for unit-based usage pricing.
+    :vartype unit_price: int
+    :ivar volume_rate: The rate for volume-based usage pricing.
+    :vartype volume_rate: int
+    :ivar package_size: Number of volume units per package.
+    :vartype package_size: int
+    :ivar amount: The charge amount. Required.
+    :vartype amount: ~decimal.Decimal
+    """
+
+    transaction_id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Your unique ID for the charge transaction. Requests with the same ID will be idempotent.
+     Required."""
+    account_name: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The name of the account to make the adjustment against."""
+    asset: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The asset of the adjustment. Required."""
+    subject: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The subject to which this charge relates. This allows for additional context to be shared
+     within Credyt."""
+    description: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """A description that will be displayed to the customer."""
+    metadata: Optional[dict[str, str]] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Additional context about the charge."""
+    input_units: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of units used for calculation."""
+    input_volume: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The volume used for calculation."""
+    unit_price: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unit price for unit-based usage pricing."""
+    volume_rate: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The rate for volume-based usage pricing."""
+    package_size: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Number of volume units per package."""
+    amount: decimal.Decimal = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The charge amount. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        transaction_id: str,
+        asset: str,
+        amount: decimal.Decimal,
+        account_name: Optional[str] = None,
+        subject: Optional[str] = None,
+        description: Optional[str] = None,
+        metadata: Optional[dict[str, str]] = None,
+        input_units: Optional[int] = None,
+        input_volume: Optional[int] = None,
+        unit_price: Optional[int] = None,
+        volume_rate: Optional[int] = None,
+        package_size: Optional[int] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CreateChargeResponse(_Model):
+    """CreateChargeResponse."""
 
 
 class CreateCustomerRequest(_Model):
@@ -638,6 +1014,569 @@ class CreateCustomerSubscription(_Model):
         return_url: Optional[str] = None,
         failure_url: Optional[str] = None,
         redirect_to: Optional[Union[str, "_models.RedirectionType"]] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CreateProductRequest(_Model):
+    """CreateProductRequest.
+
+    :ivar name: The customer facing name of the product. Required.
+    :vartype name: str
+    :ivar code: A unique code for the product. This can be used when subscribing customers to
+     products. Required.
+    :vartype code: str
+    :ivar prices: The product's pricing. Required.
+    :vartype prices: list[~credytapi.models.UsageBasedPrice or ~credytapi.models.FixedPrice]
+    :ivar entitlements: Right-to-use grants added as part of a bundle or promotion.
+    :vartype entitlements: list[~credytapi.models.Entitlement]
+    :ivar publish: Whether to immediately publish the product. Published products can only be
+     modified by creating a new version.
+    :vartype publish: bool
+    """
+
+    name: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The customer facing name of the product. Required."""
+    code: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """A unique code for the product. This can be used when subscribing customers to products.
+     Required."""
+    prices: list["_types.PriceVariant"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The product's pricing. Required."""
+    entitlements: Optional[list["_models.Entitlement"]] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """Right-to-use grants added as part of a bundle or promotion."""
+    publish: Optional[bool] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Whether to immediately publish the product. Published products can only be modified by creating
+     a new version."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        name: str,
+        code: str,
+        prices: list["_types.PriceVariant"],
+        entitlements: Optional[list["_models.Entitlement"]] = None,
+        publish: Optional[bool] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CreateProductResponse(_Model):
+    """The result of a product creation request.
+
+    :ivar id: The unique identifier of the product. Required.
+    :vartype id: str
+    :ivar code: A unique code for the product. This can be used when subscribing customers to
+     products. Required.
+    :vartype code: str
+    :ivar version: The version of the product. Required.
+    :vartype version: int
+    :ivar status: The status of the product. Required. Known values are: "draft", "published", and
+     "archived".
+    :vartype status: str or ~credytapi.models.ProductVersionStatus
+    :ivar is_default: Whether this is the default version of the product. Required.
+    :vartype is_default: bool
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique identifier of the product. Required."""
+    code: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """A unique code for the product. This can be used when subscribing customers to products.
+     Required."""
+    version: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The version of the product. Required."""
+    status: Union[str, "_models.ProductVersionStatus"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """The status of the product. Required. Known values are: \"draft\", \"published\", and
+     \"archived\"."""
+    is_default: bool = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Whether this is the default version of the product. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        code: str,
+        version: int,
+        status: Union[str, "_models.ProductVersionStatus"],
+        is_default: bool,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CreateProductVersionRequest(_Model):
+    """A request to create a new version of an existing product.
+
+    :ivar entitlements: Right-to-use grants added as part of a bundle or promotion.
+    :vartype entitlements: list[~credytapi.models.Entitlement]
+    :ivar prices: The product's pricing. Required.
+    :vartype prices: list[~credytapi.models.UsageBasedPrice or ~credytapi.models.FixedPrice]
+    :ivar publish: Whether to immediately publish the product version.
+    :vartype publish: bool
+    """
+
+    entitlements: Optional[list["_models.Entitlement"]] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """Right-to-use grants added as part of a bundle or promotion."""
+    prices: list["_types.PriceVariant"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The product's pricing. Required."""
+    publish: Optional[bool] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Whether to immediately publish the product version."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        prices: list["_types.PriceVariant"],
+        entitlements: Optional[list["_models.Entitlement"]] = None,
+        publish: Optional[bool] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CreateProductVersionResponse(_Model):
+    """The result of creating a new version of an existing product.
+
+    :ivar id: The unique identifier of the product. Required.
+    :vartype id: str
+    :ivar code: A unique code for the product. This can be used when subscribing customers to
+     products. Required.
+    :vartype code: str
+    :ivar version: The version of the product. Required.
+    :vartype version: int
+    :ivar status: The status of the product. Required. Known values are: "draft", "published", and
+     "archived".
+    :vartype status: str or ~credytapi.models.ProductVersionStatus
+    :ivar is_default: Whether this is the default version of the product. Required.
+    :vartype is_default: bool
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique identifier of the product. Required."""
+    code: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """A unique code for the product. This can be used when subscribing customers to products.
+     Required."""
+    version: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The version of the product. Required."""
+    status: Union[str, "_models.ProductVersionStatus"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """The status of the product. Required. Known values are: \"draft\", \"published\", and
+     \"archived\"."""
+    is_default: bool = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Whether this is the default version of the product. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        code: str,
+        version: int,
+        status: Union[str, "_models.ProductVersionStatus"],
+        is_default: bool,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CreateSessionRequest(_Model):
+    """The session creation parameters.
+
+    :ivar customer_id: Required.
+    :vartype customer_id: str
+    :ivar return_url: The URL the customer is redirected to when returning to your site from the
+     billing portal. Required.
+    :vartype return_url: str
+    :ivar failure_url: The URL the customer is redirected to when a failure occurs. Required.
+    :vartype failure_url: str
+    """
+
+    customer_id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Required."""
+    return_url: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The URL the customer is redirected to when returning to your site from the billing portal.
+     Required."""
+    failure_url: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The URL the customer is redirected to when a failure occurs. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        customer_id: str,
+        return_url: str,
+        failure_url: str,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CreateSessionResponse(_Model):
+    """The billing portal session details.
+
+    :ivar redirect_url: The authenticated billing portal URL for the customer. Required.
+    :vartype redirect_url: str
+    :ivar expires_at: The UTC date and time that the portal session expires. Required.
+    :vartype expires_at: ~datetime.datetime
+    """
+
+    redirect_url: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The authenticated billing portal URL for the customer. Required."""
+    expires_at: datetime.datetime = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The UTC date and time that the portal session expires. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        redirect_url: str,
+        expires_at: datetime.datetime,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CreateVendorRequest(_Model):
+    """CreateVendorRequest.
+
+    :ivar name: The name of the vendor. Required.
+    :vartype name: str
+    :ivar external_id: Your external identifier for the vendor. Must be unique across all vendors.
+    :vartype external_id: str
+    """
+
+    name: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The name of the vendor. Required."""
+    external_id: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Your external identifier for the vendor. Must be unique across all vendors."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        name: str,
+        external_id: Optional[str] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CreateVendorResponse(_Model):
+    """CreateVendorResponse.
+
+    :ivar id: The unique Credyt identifier for the vendor. Required.
+    :vartype id: str
+    :ivar created_at: The date and time the vendor was created. Required.
+    :vartype created_at: ~datetime.datetime
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique Credyt identifier for the vendor. Required."""
+    created_at: datetime.datetime = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The date and time the vendor was created. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        created_at: datetime.datetime,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CreateWebhookDestinationRequest(_Model):
+    """Request to create a new webhook destination.
+
+    :ivar url: The webhook endpoint URL. Required.
+    :vartype url: str
+    :ivar topics: List of event types (topics) to subscribe to. Use ["*"] for catch-all (default),
+     or specify individual event types.
+    :vartype topics: list[str]
+    :ivar connect: Whether this endpoint should receive events from connected accounts (true) or
+     the platform account (false). Defaults to false.
+    :vartype connect: bool
+    """
+
+    url: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The webhook endpoint URL. Required."""
+    topics: Optional[list[str]] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """List of event types (topics) to subscribe to. Use [\"*\"] for catch-all (default), or specify
+     individual event types."""
+    connect: Optional[bool] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Whether this endpoint should receive events from connected accounts (true) or the platform
+     account (false). Defaults to false."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        url: str,
+        topics: Optional[list[str]] = None,
+        connect: Optional[bool] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CreateWebhookDestinationResponse(_Model):
+    """Response when creating a webhook destination.
+
+    :ivar id: The unique identifier for the webhook destination. Required.
+    :vartype id: str
+    :ivar secret: The signing secret for verifying webhook requests. Store this securely - it won't
+     be retrievable again. Required.
+    :vartype secret: str
+    :ivar created_at: The date and time the webhook destination was created. Required.
+    :vartype created_at: ~datetime.datetime
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique identifier for the webhook destination. Required."""
+    secret: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The signing secret for verifying webhook requests. Store this securely - it won't be
+     retrievable again. Required."""
+    created_at: datetime.datetime = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The date and time the webhook destination was created. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        secret: str,
+        created_at: datetime.datetime,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CreditGrantItem(_Model):
+    """Represents a credit grant associated with a wallet account.
+
+    :ivar id: The unique ID of the credit grant. Required.
+    :vartype id: str
+    :ivar available: Available balance. Required.
+    :vartype available: int
+    :ivar effective_at: The UTC date and time that the credit grant is effective from. Required.
+    :vartype effective_at: ~datetime.datetime
+    :ivar expires_at: The UTC date and time that the credit grant expires. Required.
+    :vartype expires_at: ~datetime.datetime
+    :ivar purpose: The purpose of the credit grant. Required.
+    :vartype purpose: str
+    :ivar created_at: The UTC date and time the credit grant was created. Required.
+    :vartype created_at: ~datetime.datetime
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique ID of the credit grant. Required."""
+    available: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Available balance. Required."""
+    effective_at: datetime.datetime = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The UTC date and time that the credit grant is effective from. Required."""
+    expires_at: datetime.datetime = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The UTC date and time that the credit grant expires. Required."""
+    purpose: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The purpose of the credit grant. Required."""
+    created_at: datetime.datetime = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The UTC date and time the credit grant was created. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        available: int,
+        effective_at: datetime.datetime,
+        expires_at: datetime.datetime,
+        purpose: str,
+        created_at: datetime.datetime,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CursorPageWebhookEventListItem(_Model):
+    """Cursor-based paged response of WebhookEventListItem.
+
+    :ivar models: The current page of items. Required.
+    :vartype models: list[~credytapi.models.WebhookEventListItem]
+    :ivar pagination: Pagination metadata. Required.
+    :vartype pagination: ~credytapi.models.CursorPaginationMetadata
+    """
+
+    models: list["_models.WebhookEventListItem"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """The current page of items. Required."""
+    pagination: "_models.CursorPaginationMetadata" = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """Pagination metadata. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        models: list["_models.WebhookEventListItem"],
+        pagination: "_models.CursorPaginationMetadata",
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class CursorPaginationMetadata(_Model):
+    """Cursor-based pagination metadata.
+
+    :ivar limit: The maximum number of items per page. Required.
+    :vartype limit: int
+    :ivar next: Cursor for the next page of results, if available.
+    :vartype next: str
+    :ivar prev: Cursor for the previous page of results, if available.
+    :vartype prev: str
+    """
+
+    limit: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The maximum number of items per page. Required."""
+    next: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Cursor for the next page of results, if available."""
+    prev: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Cursor for the previous page of results, if available."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        limit: int,
+        next: Optional[str] = None,
+        prev: Optional[str] = None,
     ) -> None: ...
 
     @overload
@@ -808,6 +1747,219 @@ class CustomerSummary(_Model):
         super().__init__(*args, **kwargs)
 
 
+class DimensionalPrice(_Model):
+    """DimensionalPrice.
+
+    :ivar name: An optional name that describes the dimensions this price applies to.
+    :vartype name: str
+    :ivar dimensions: Dimensions for which this price applies e.g. { payment_method: 'Visa' }.
+     Required.
+    :vartype dimensions: dict[str, str]
+    :ivar values_property: The price values for this dimension. Required.
+    :vartype values_property: list[~credytapi.models.PriceValue]
+    """
+
+    name: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """An optional name that describes the dimensions this price applies to."""
+    dimensions: dict[str, str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Dimensions for which this price applies e.g. { payment_method: 'Visa' }. Required."""
+    values_property: list["_models.PriceValue"] = rest_field(
+        name="values", visibility=["read", "create", "update", "delete", "query"], original_tsp_name="values"
+    )
+    """The price values for this dimension. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        dimensions: dict[str, str],
+        values_property: list["_models.PriceValue"],
+        name: Optional[str] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class Entitlement(_Model):
+    """Entitlement.
+
+    :ivar name: The customer facing name of the entitlement. Required.
+    :vartype name: str
+    :ivar asset: The custom asset used for the entitlement. Required.
+    :vartype asset: str
+    :ivar amount: The amount of credits received in the entitlement. Required.
+    :vartype amount: ~decimal.Decimal
+    :ivar purpose: The purpose of the entitlement. Required. Known values are: "bundled" and
+     "promotion".
+    :vartype purpose: str or ~credytapi.models.EntitlementPurpose
+    :ivar lifecycle: The lifecycle of the entitlements. Required.
+    :vartype lifecycle: ~credytapi.models.EntitlementLifecycle
+    :ivar accounting: How revenue is recorded for this entitlement.
+    :vartype accounting: ~credytapi.models.EntitlementAccounting
+    :ivar priority: Dictates the consumption order. Lower scores are used first.
+    :vartype priority: int
+    """
+
+    name: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The customer facing name of the entitlement. Required."""
+    asset: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The custom asset used for the entitlement. Required."""
+    amount: decimal.Decimal = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The amount of credits received in the entitlement. Required."""
+    purpose: Union[str, "_models.EntitlementPurpose"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """The purpose of the entitlement. Required. Known values are: \"bundled\" and \"promotion\"."""
+    lifecycle: "_models.EntitlementLifecycle" = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The lifecycle of the entitlements. Required."""
+    accounting: Optional["_models.EntitlementAccounting"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """How revenue is recorded for this entitlement."""
+    priority: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Dictates the consumption order. Lower scores are used first."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        name: str,
+        asset: str,
+        amount: decimal.Decimal,
+        purpose: Union[str, "_models.EntitlementPurpose"],
+        lifecycle: "_models.EntitlementLifecycle",
+        accounting: Optional["_models.EntitlementAccounting"] = None,
+        priority: Optional[int] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class EntitlementAccounting(_Model):
+    """EntitlementAccounting.
+
+    :ivar revenue_basis: The amount of revenue "earned" per unit used. Required.
+    :vartype revenue_basis: ~decimal.Decimal
+    :ivar cost_basis: The internal cost (COGS) to expense per unit used. Required. "auto"
+    :vartype cost_basis: str or ~credytapi.models.CostBasis
+    """
+
+    revenue_basis: decimal.Decimal = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The amount of revenue \"earned\" per unit used. Required."""
+    cost_basis: Union[str, "_models.CostBasis"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The internal cost (COGS) to expense per unit used. Required. \"auto\""""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        revenue_basis: decimal.Decimal,
+        cost_basis: Union[str, "_models.CostBasis"],
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class EntitlementLifecycle(_Model):
+    """EntitlementLifecycle.
+
+    :ivar duration: The period the entitlement lasts for or is refreshed. Required. Known values
+     are: "day", "week", "month", and "year".
+    :vartype duration: str or ~credytapi.models.Interval
+    :ivar duration_count: The number of duration units. A value of 2 with a month duration means 2
+     months. Defaults to 1.
+    :vartype duration_count: int
+    :ivar refresh: Whether to refresh the entitlement when the duration ends. Leave null for
+     one-off entitlement.
+    :vartype refresh: ~credytapi.models.EntitlementRefresh
+    """
+
+    duration: Union[str, "_models.Interval"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The period the entitlement lasts for or is refreshed. Required. Known values are: \"day\",
+     \"week\", \"month\", and \"year\"."""
+    duration_count: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of duration units. A value of 2 with a month duration means 2 months. Defaults to 1."""
+    refresh: Optional["_models.EntitlementRefresh"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """Whether to refresh the entitlement when the duration ends. Leave null for one-off entitlement."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        duration: Union[str, "_models.Interval"],
+        duration_count: Optional[int] = None,
+        refresh: Optional["_models.EntitlementRefresh"] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class EntitlementRefresh(_Model):
+    """EntitlementRefresh.
+
+    :ivar strategy: The strategy to use for entitlement refresh. Required. Known values are:
+     "expire_and_replace" and "rollover".
+    :vartype strategy: str or ~credytapi.models.EntitlementRefreshStrategy
+    """
+
+    strategy: Union[str, "_models.EntitlementRefreshStrategy"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """The strategy to use for entitlement refresh. Required. Known values are: \"expire_and_replace\"
+     and \"rollover\"."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        strategy: Union[str, "_models.EntitlementRefreshStrategy"],
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
 class EventFee(_Model):
     """EventFee.
 
@@ -829,7 +1981,7 @@ class EventFee(_Model):
     :vartype dimensions: dict[str, str]
     :ivar usage_type: How usage was measured. Required. Known values are: "unit", "volume",
      "unit_and_volume", and "custom".
-    :vartype usage_type: str or ~credytapi.productcatalog.models.UsageType
+    :vartype usage_type: str or ~credytapi.models.UsageType
     :ivar volume_field: The event field used to determine the billable volume.
     :vartype volume_field: str
     :ivar input_volume: The volume used for calculation.
@@ -862,9 +2014,7 @@ class EventFee(_Model):
     """The billing currency. Required."""
     dimensions: Optional[dict[str, str]] = rest_field(visibility=["read", "create", "update", "delete", "query"])
     """The dimensions that were matched."""
-    usage_type: Union[str, "_productcatalog_models2.UsageType"] = rest_field(
-        visibility=["read", "create", "update", "delete", "query"]
-    )
+    usage_type: Union[str, "_models.UsageType"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
     """How usage was measured. Required. Known values are: \"unit\", \"volume\", \"unit_and_volume\",
      and \"custom\"."""
     volume_field: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
@@ -893,7 +2043,7 @@ class EventFee(_Model):
         price_id: str,
         price_name: str,
         currency: str,
-        usage_type: Union[str, "_productcatalog_models2.UsageType"],
+        usage_type: Union[str, "_models.UsageType"],
         amount: int,
         dimensions: Optional[dict[str, str]] = None,
         volume_field: Optional[str] = None,
@@ -935,6 +2085,337 @@ class ExternalAccount(_Model):
         *,
         provider: str,
         provider_id: str,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class FixedAssetPricing(_Model):
+    """Defines the pricing for billing in a specific asset or currency.
+
+    :ivar asset: The currency of the pricing. Required. Is one of the following types: str
+    :vartype asset: str or str
+    :ivar values_property: The asset denominated prices. Required.
+    :vartype values_property: list[~credytapi.models.FixedPriceValue]
+    """
+
+    asset: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The currency of the pricing. Required. Is one of the following types: str"""
+    values_property: list["_models.FixedPriceValue"] = rest_field(
+        name="values", visibility=["read", "create", "update", "delete", "query"], original_tsp_name="values"
+    )
+    """The asset denominated prices. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        asset: str,
+        values_property: list["_models.FixedPriceValue"],
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class PriceBase(_Model):
+    """Defines the billing structure, usage, pricing and collection details.
+
+    :ivar id: The unique identifier for the price.
+    :vartype id: str
+    :ivar name: Human-readable name for the price. Required.
+    :vartype name: str
+    :ivar pricing_model: Flat for single price, tiered for multiple tiers, bulk for volume-based
+     pricing, package for bundled services. Known values are: "flat", "tiered", "bulk", and
+     "package".
+    :vartype pricing_model: str or ~credytapi.models.PricingModel
+    :ivar tiering: Tiering rules if pricing model is tiered or bulk.
+    :vartype tiering: ~credytapi.models.Tiering
+    :ivar collection: How and when the charge is collected. Is either a BalanceCollection type or a
+     InvoiceCollection type.
+    :vartype collection: ~credytapi.models.BalanceCollection or ~credytapi.models.InvoiceCollection
+    :ivar funding_destination: Where the funds are collected, e.g. a wallet or custom credit
+     account.
+    :vartype funding_destination: ~credytapi.models.FundingDestination
+    """
+
+    id: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique identifier for the price."""
+    name: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Human-readable name for the price. Required."""
+    pricing_model: Optional[Union[str, "_models.PricingModel"]] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """Flat for single price, tiered for multiple tiers, bulk for volume-based pricing, package for
+     bundled services. Known values are: \"flat\", \"tiered\", \"bulk\", and \"package\"."""
+    tiering: Optional["_models.Tiering"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Tiering rules if pricing model is tiered or bulk."""
+    collection: Optional["_types.CollectionMethodVariant"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """How and when the charge is collected. Is either a BalanceCollection type or a InvoiceCollection
+     type."""
+    funding_destination: Optional["_models.FundingDestination"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """Where the funds are collected, e.g. a wallet or custom credit account."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        name: str,
+        id: Optional[str] = None,  # pylint: disable=redefined-builtin
+        pricing_model: Optional[Union[str, "_models.PricingModel"]] = None,
+        tiering: Optional["_models.Tiering"] = None,
+        collection: Optional["_types.CollectionMethodVariant"] = None,
+        funding_destination: Optional["_models.FundingDestination"] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class FixedPrice(PriceBase):
+    """FixedPrice.
+
+    :ivar id: The unique identifier for the price.
+    :vartype id: str
+    :ivar name: Human-readable name for the price. Required.
+    :vartype name: str
+    :ivar pricing_model: Flat for single price, tiered for multiple tiers, bulk for volume-based
+     pricing, package for bundled services. Known values are: "flat", "tiered", "bulk", and
+     "package".
+    :vartype pricing_model: str or ~credytapi.models.PricingModel
+    :ivar tiering: Tiering rules if pricing model is tiered or bulk.
+    :vartype tiering: ~credytapi.models.Tiering
+    :ivar collection: How and when the charge is collected. Is either a BalanceCollection type or a
+     InvoiceCollection type.
+    :vartype collection: ~credytapi.models.BalanceCollection or ~credytapi.models.InvoiceCollection
+    :ivar funding_destination: Where the funds are collected, e.g. a wallet or custom credit
+     account.
+    :vartype funding_destination: ~credytapi.models.FundingDestination
+    :ivar type: Required. Default value is "fixed".
+    :vartype type: str
+    :ivar billing_model: Defines the billing cadence or nature of the charge. Required. Is either a
+     OneTimeBilling type or a RecurringBilling type.
+    :vartype billing_model: ~credytapi.models.OneTimeBilling or ~credytapi.models.RecurringBilling
+    :ivar pricing: Fixed price in a fiat currency. Required.
+    :vartype pricing: list[~credytapi.models.FixedAssetPricing]
+    """
+
+    type: Literal["fixed"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Required. Default value is \"fixed\"."""
+    billing_model: "_types.FixedBillingModelVariant" = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """Defines the billing cadence or nature of the charge. Required. Is either a OneTimeBilling type
+     or a RecurringBilling type."""
+    pricing: list["_models.FixedAssetPricing"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Fixed price in a fiat currency. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        name: str,
+        billing_model: "_types.FixedBillingModelVariant",
+        pricing: list["_models.FixedAssetPricing"],
+        id: Optional[str] = None,  # pylint: disable=redefined-builtin
+        pricing_model: Optional[Union[str, "_models.PricingModel"]] = None,
+        tiering: Optional["_models.Tiering"] = None,
+        collection: Optional["_types.CollectionMethodVariant"] = None,
+        funding_destination: Optional["_models.FundingDestination"] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.type: Literal["fixed"] = "fixed"
+
+
+class FixedPriceValue(_Model):
+    """Defines the value of a fixed price.
+
+    :ivar name: An optional name for the price value e.g. 'Monthly Subscription'.
+    :vartype name: str
+    :ivar unit_price: The fixed price per unit. Required.
+    :vartype unit_price: int
+    :ivar quantity: The number of units purchased.
+    :vartype quantity: int
+    """
+
+    name: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """An optional name for the price value e.g. 'Monthly Subscription'."""
+    unit_price: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The fixed price per unit. Required."""
+    quantity: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of units purchased."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        unit_price: int,
+        name: Optional[str] = None,
+        quantity: Optional[int] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class FundingDestination(_Model):
+    """FundingDestination.
+
+    :ivar address: The account where the funds are collected from. Required.
+    :vartype address: str
+    :ivar currency: Currency of the funding destination, if it differs from the collection
+     currency.
+    :vartype currency: str
+    :ivar exchange_rate: Optional exchange rate override.
+    :vartype exchange_rate: ~decimal.Decimal
+    """
+
+    address: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The account where the funds are collected from. Required."""
+    currency: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Currency of the funding destination, if it differs from the collection currency."""
+    exchange_rate: Optional[decimal.Decimal] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Optional exchange rate override."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        address: str,
+        currency: Optional[str] = None,
+        exchange_rate: Optional[decimal.Decimal] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class WalletAccountSummary(_Model):
+    """Provides a summary of a wallet asset account.
+
+    :ivar id: The ID of the account within the wallet. Required.
+    :vartype id: str
+    :ivar name: The name of the account. Required.
+    :vartype name: str
+    :ivar asset: The currency of asset the account holds. Required. Is one of the following types:
+     str
+    :vartype asset: str or str
+    :ivar available: The available balance. Required.
+    :vartype available: ~decimal.Decimal
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The ID of the account within the wallet. Required."""
+    name: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The name of the account. Required."""
+    asset: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The currency of asset the account holds. Required. Is one of the following types: str"""
+    available: decimal.Decimal = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The available balance. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        name: str,
+        asset: str,
+        available: decimal.Decimal,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class GetAccountDetailsResponse(WalletAccountSummary):
+    """GetAccountDetailsResponse.
+
+    :ivar id: The ID of the account within the wallet. Required.
+    :vartype id: str
+    :ivar name: The name of the account. Required.
+    :vartype name: str
+    :ivar asset: The currency of asset the account holds. Required. Is one of the following types:
+     str
+    :vartype asset: str or str
+    :ivar available: The available balance. Required.
+    :vartype available: ~decimal.Decimal
+    :ivar pending_in: Pending incoming transactions. Required.
+    :vartype pending_in: ~decimal.Decimal
+    :ivar pending_out: Pending outgoing transactions. Required.
+    :vartype pending_out: ~decimal.Decimal
+    """
+
+    pending_in: decimal.Decimal = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Pending incoming transactions. Required."""
+    pending_out: decimal.Decimal = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Pending outgoing transactions. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        name: str,
+        asset: str,
+        available: decimal.Decimal,
+        pending_in: decimal.Decimal,
+        pending_out: decimal.Decimal,
     ) -> None: ...
 
     @overload
@@ -1166,6 +2647,207 @@ class GetEventResponse(_Model):
         super().__init__(*args, **kwargs)
 
 
+class GetProductDataResponse(_Model):
+    """GetProductDataResponse.
+
+    :ivar id: The unique identifier of the product. Required.
+    :vartype id: str
+    :ivar code: A unique code for the product. This can be used when subscribing customers to
+     products. Required.
+    :vartype code: str
+    :ivar name: The customer facing name of the product. Required.
+    :vartype name: str
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique identifier of the product. Required."""
+    code: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """A unique code for the product. This can be used when subscribing customers to products.
+     Required."""
+    name: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The customer facing name of the product. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        code: str,
+        name: str,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class GetProductResponse(_Model):
+    """Returns the details of an existing product.
+
+    :ivar id: The unique identifier of the product. Required.
+    :vartype id: str
+    :ivar code: A unique code for the product. This can be used when subscribing customers to
+     products. Required.
+    :vartype code: str
+    :ivar name: The customer facing name of the product. Required.
+    :vartype name: str
+    :ivar default_version: Required.
+    :vartype default_version: ~credytapi.models.GetProductResponseDefaultVersion
+    :ivar versions: The product's versions, sorted by newest first. Required.
+    :vartype versions: list[~credytapi.models.ProductVersionReference]
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique identifier of the product. Required."""
+    code: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """A unique code for the product. This can be used when subscribing customers to products.
+     Required."""
+    name: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The customer facing name of the product. Required."""
+    default_version: "_models.GetProductResponseDefaultVersion" = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """Required."""
+    versions: list["_models.ProductVersionReference"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """The product's versions, sorted by newest first. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        code: str,
+        name: str,
+        default_version: "_models.GetProductResponseDefaultVersion",
+        versions: list["_models.ProductVersionReference"],
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class GetProductResponseDefaultVersion(_Model):
+    """GetProductResponseDefaultVersion.
+
+    :ivar version: The version number of the product. Required.
+    :vartype version: int
+    :ivar entitlements: Right-to-use grants added as part of a bundle or promotion. Required.
+    :vartype entitlements: list[~credytapi.models.Entitlement]
+    :ivar prices: The default version's pricing. Required.
+    :vartype prices: list[~credytapi.models.UsageBasedPrice or ~credytapi.models.FixedPrice]
+    """
+
+    version: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The version number of the product. Required."""
+    entitlements: list["_models.Entitlement"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Right-to-use grants added as part of a bundle or promotion. Required."""
+    prices: list["_types.PriceVariant"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The default version's pricing. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        version: int,
+        entitlements: list["_models.Entitlement"],
+        prices: list["_types.PriceVariant"],
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class GetProductVersionResponse(_Model):
+    """GetProductVersionResponse.
+
+    :ivar id: The unique identifier of the product. Required.
+    :vartype id: str
+    :ivar version: The version of the product. Required.
+    :vartype version: int
+    :ivar code: A unique code for the product. This can be used when subscribing customers to
+     products. Required.
+    :vartype code: str
+    :ivar name: The customer facing name of the product. Required.
+    :vartype name: str
+    :ivar prices: The product's pricing. Required.
+    :vartype prices: list[~credytapi.models.UsageBasedPrice or ~credytapi.models.FixedPrice]
+    :ivar entitlements: Right-to-use grants added as part of a bundle or promotion. Required.
+    :vartype entitlements: list[~credytapi.models.Entitlement]
+    :ivar status: The status of the product. Required. Known values are: "draft", "published", and
+     "archived".
+    :vartype status: str or ~credytapi.models.ProductVersionStatus
+    :ivar is_default: Whether this is the default version of the product. Required.
+    :vartype is_default: bool
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique identifier of the product. Required."""
+    version: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The version of the product. Required."""
+    code: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """A unique code for the product. This can be used when subscribing customers to products.
+     Required."""
+    name: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The customer facing name of the product. Required."""
+    prices: list["_types.PriceVariant"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The product's pricing. Required."""
+    entitlements: list["_models.Entitlement"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Right-to-use grants added as part of a bundle or promotion. Required."""
+    status: Union[str, "_models.ProductVersionStatus"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """The status of the product. Required. Known values are: \"draft\", \"published\", and
+     \"archived\"."""
+    is_default: bool = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Whether this is the default version of the product. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        version: int,
+        code: str,
+        name: str,
+        prices: list["_types.PriceVariant"],
+        entitlements: list["_models.Entitlement"],
+        status: Union[str, "_models.ProductVersionStatus"],
+        is_default: bool,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
 class GetTopUpResponse(_Model):
     """GetTopUpResponse.
 
@@ -1210,6 +2892,108 @@ class GetTopUpResponse(_Model):
         currency: str,
         status: Union[str, "_models.TopUpStatus"],
         destination: Optional["_models.TopUpDestination"] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class GetTransactionResponse(_Model):
+    """GetTransactionResponse.
+
+    :ivar id: The unique ID of the adjustment transaction. Required.
+    :vartype id: str
+    :ivar type: The type of transaction. Required. Known values are: "adjustment" and "fee".
+    :vartype type: str or ~credytapi.models.TransactionType
+    :ivar account_id: The ID of the account the transaction was executed against. Required.
+    :vartype account_id: str
+    :ivar asset: The asset of the adjustment. Required.
+    :vartype asset: str
+    :ivar amount: The transaction amount. Required.
+    :vartype amount: ~decimal.Decimal
+    :ivar description: A description that will be displayed to the customer.
+    :vartype description: str
+    :ivar metadata: Additional context about the transaction.
+    :vartype metadata: dict[str, str]
+    :ivar created_at: The UTC date and time that the transaction was created. Required.
+    :vartype created_at: ~datetime.datetime
+    :ivar executed_at: The UTC data and time that the transaction was executed, if not pending.
+    :vartype executed_at: ~datetime.datetime
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique ID of the adjustment transaction. Required."""
+    type: Union[str, "_models.TransactionType"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The type of transaction. Required. Known values are: \"adjustment\" and \"fee\"."""
+    account_id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The ID of the account the transaction was executed against. Required."""
+    asset: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The asset of the adjustment. Required."""
+    amount: decimal.Decimal = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The transaction amount. Required."""
+    description: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """A description that will be displayed to the customer."""
+    metadata: Optional[dict[str, str]] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Additional context about the transaction."""
+    created_at: datetime.datetime = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The UTC date and time that the transaction was created. Required."""
+    executed_at: Optional[datetime.datetime] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The UTC data and time that the transaction was executed, if not pending."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        type: Union[str, "_models.TransactionType"],
+        account_id: str,
+        asset: str,
+        amount: decimal.Decimal,
+        created_at: datetime.datetime,
+        description: Optional[str] = None,
+        metadata: Optional[dict[str, str]] = None,
+        executed_at: Optional[datetime.datetime] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class GetWalletResponse(_Model):
+    """GetWalletResponse.
+
+    :ivar accounts: The asset accounts within the customer's wallet. Required.
+    :vartype accounts: list[~credytapi.models.WalletAccountSummary]
+    """
+
+    accounts: list["_models.WalletAccountSummary"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """The asset accounts within the customer's wallet. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        accounts: list["_models.WalletAccountSummary"],
     ) -> None: ...
 
     @overload
@@ -1354,6 +3138,73 @@ class InitiateTopUpResponse(_Model):
         super().__init__(*args, **kwargs)
 
 
+class InvoiceCollection(CollectionMethodBase):
+    """InvoiceCollection.
+
+    :ivar timing: When the collection should occur. Is either a Literal["in_advance"] type or a
+     Literal["in_arrears"] type.
+    :vartype timing: str or str
+    :ivar type: Required. Default value is "invoice".
+    :vartype type: str
+    """
+
+    type: Literal["invoice"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Required. Default value is \"invoice\"."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        timing: Optional[Literal["in_advance", "in_arrears"]] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.type: Literal["invoice"] = "invoice"
+
+
+class ItemsWebhookDestinationWithoutSecret(_Model):
+    """Items response of WebhookDestinationWithoutSecret.
+
+    :ivar items_property: The current page of items. Required.
+    :vartype items_property: list[~credytapi.models.WebhookDestinationWithoutSecret]
+    :ivar total_count: The total count of items. Required.
+    :vartype total_count: int
+    """
+
+    items_property: list["_models.WebhookDestinationWithoutSecret"] = rest_field(
+        name="items", visibility=["read", "create", "update", "delete", "query"], original_tsp_name="items"
+    )
+    """The current page of items. Required."""
+    total_count: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The total count of items. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        items_property: list["_models.WebhookDestinationWithoutSecret"],
+        total_count: int,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
 class ListAssetsItem(_Model):
     """ListAssetsItem.
 
@@ -1481,6 +3332,485 @@ class ListEventsItem(_Model):
         super().__init__(*args, **kwargs)
 
 
+class OneTimeBilling(_Model):
+    """Represents a price that is billed once during the subscription period.
+
+    :ivar type: Required. Default value is "one_time".
+    :vartype type: str
+    :ivar one_time: The one-time billing configuration. Required.
+    :vartype one_time: ~credytapi.models.OneTimeBillingOneTime
+    """
+
+    type: Literal["one_time"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Required. Default value is \"one_time\"."""
+    one_time: "_models.OneTimeBillingOneTime" = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The one-time billing configuration. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        one_time: "_models.OneTimeBillingOneTime",
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.type: Literal["one_time"] = "one_time"
+
+
+class OneTimeBillingOneTime(_Model):
+    """OneTimeBillingOneTime.
+
+    :ivar service_period: ISO 8601-style duration e.g. 'P3M' or 'P90D' for 3 months or 90 days.
+    :vartype service_period: str
+    """
+
+    service_period: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """ISO 8601-style duration e.g. 'P3M' or 'P90D' for 3 months or 90 days."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        service_period: Optional[str] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class PageConnectedAccount(_Model):
+    """Paged response of ConnectedAccount.
+
+    :ivar items_property: The current page of items. Required.
+    :vartype items_property: list[~credytapi.models.ConnectedAccount]
+    :ivar total_count: The total count of items. Required.
+    :vartype total_count: int
+    :ivar limit: The number of items to return. Required.
+    :vartype limit: int
+    :ivar offset: The number of items to offset. Required.
+    :vartype offset: int
+    """
+
+    items_property: list["_models.ConnectedAccount"] = rest_field(
+        name="items", visibility=["read", "create", "update", "delete", "query"], original_tsp_name="items"
+    )
+    """The current page of items. Required."""
+    total_count: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The total count of items. Required."""
+    limit: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to return. Required."""
+    offset: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to offset. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        items_property: list["_models.ConnectedAccount"],
+        total_count: int,
+        limit: int,
+        offset: int,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class PageCreditGrantItem(_Model):
+    """Paged response of CreditGrantItem.
+
+    :ivar items_property: The current page of items. Required.
+    :vartype items_property: list[~credytapi.models.CreditGrantItem]
+    :ivar total_count: The total count of items. Required.
+    :vartype total_count: int
+    :ivar limit: The number of items to return. Required.
+    :vartype limit: int
+    :ivar offset: The number of items to offset. Required.
+    :vartype offset: int
+    """
+
+    items_property: list["_models.CreditGrantItem"] = rest_field(
+        name="items", visibility=["read", "create", "update", "delete", "query"], original_tsp_name="items"
+    )
+    """The current page of items. Required."""
+    total_count: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The total count of items. Required."""
+    limit: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to return. Required."""
+    offset: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to offset. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        items_property: list["_models.CreditGrantItem"],
+        total_count: int,
+        limit: int,
+        offset: int,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class PageCustomerSummary(_Model):
+    """Paged response of CustomerSummary.
+
+    :ivar items_property: The current page of items. Required.
+    :vartype items_property: list[~credytapi.models.CustomerSummary]
+    :ivar total_count: The total count of items. Required.
+    :vartype total_count: int
+    :ivar limit: The number of items to return. Required.
+    :vartype limit: int
+    :ivar offset: The number of items to offset. Required.
+    :vartype offset: int
+    """
+
+    items_property: list["_models.CustomerSummary"] = rest_field(
+        name="items", visibility=["read", "create", "update", "delete", "query"], original_tsp_name="items"
+    )
+    """The current page of items. Required."""
+    total_count: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The total count of items. Required."""
+    limit: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to return. Required."""
+    offset: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to offset. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        items_property: list["_models.CustomerSummary"],
+        total_count: int,
+        limit: int,
+        offset: int,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class PageGetProductDataResponse(_Model):
+    """Paged response of GetProductDataResponse.
+
+    :ivar items_property: The current page of items. Required.
+    :vartype items_property: list[~credytapi.models.GetProductDataResponse]
+    :ivar total_count: The total count of items. Required.
+    :vartype total_count: int
+    :ivar limit: The number of items to return. Required.
+    :vartype limit: int
+    :ivar offset: The number of items to offset. Required.
+    :vartype offset: int
+    """
+
+    items_property: list["_models.GetProductDataResponse"] = rest_field(
+        name="items", visibility=["read", "create", "update", "delete", "query"], original_tsp_name="items"
+    )
+    """The current page of items. Required."""
+    total_count: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The total count of items. Required."""
+    limit: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to return. Required."""
+    offset: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to offset. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        items_property: list["_models.GetProductDataResponse"],
+        total_count: int,
+        limit: int,
+        offset: int,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class PageListAssetsItem(_Model):
+    """Paged response of ListAssetsItem.
+
+    :ivar items_property: The current page of items. Required.
+    :vartype items_property: list[~credytapi.models.ListAssetsItem]
+    :ivar total_count: The total count of items. Required.
+    :vartype total_count: int
+    :ivar limit: The number of items to return. Required.
+    :vartype limit: int
+    :ivar offset: The number of items to offset. Required.
+    :vartype offset: int
+    """
+
+    items_property: list["_models.ListAssetsItem"] = rest_field(
+        name="items", visibility=["read", "create", "update", "delete", "query"], original_tsp_name="items"
+    )
+    """The current page of items. Required."""
+    total_count: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The total count of items. Required."""
+    limit: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to return. Required."""
+    offset: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to offset. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        items_property: list["_models.ListAssetsItem"],
+        total_count: int,
+        limit: int,
+        offset: int,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class PageListEventsItem(_Model):
+    """Paged response of ListEventsItem.
+
+    :ivar items_property: The current page of items. Required.
+    :vartype items_property: list[~credytapi.models.ListEventsItem]
+    :ivar total_count: The total count of items. Required.
+    :vartype total_count: int
+    :ivar limit: The number of items to return. Required.
+    :vartype limit: int
+    :ivar offset: The number of items to offset. Required.
+    :vartype offset: int
+    """
+
+    items_property: list["_models.ListEventsItem"] = rest_field(
+        name="items", visibility=["read", "create", "update", "delete", "query"], original_tsp_name="items"
+    )
+    """The current page of items. Required."""
+    total_count: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The total count of items. Required."""
+    limit: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to return. Required."""
+    offset: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to offset. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        items_property: list["_models.ListEventsItem"],
+        total_count: int,
+        limit: int,
+        offset: int,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class PageProductSubscriberResponse(_Model):
+    """Paged response of ProductSubscriberResponse.
+
+    :ivar items_property: The current page of items. Required.
+    :vartype items_property: list[~credytapi.models.ProductSubscriberResponse]
+    :ivar total_count: The total count of items. Required.
+    :vartype total_count: int
+    :ivar limit: The number of items to return. Required.
+    :vartype limit: int
+    :ivar offset: The number of items to offset. Required.
+    :vartype offset: int
+    """
+
+    items_property: list["_models.ProductSubscriberResponse"] = rest_field(
+        name="items", visibility=["read", "create", "update", "delete", "query"], original_tsp_name="items"
+    )
+    """The current page of items. Required."""
+    total_count: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The total count of items. Required."""
+    limit: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to return. Required."""
+    offset: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to offset. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        items_property: list["_models.ProductSubscriberResponse"],
+        total_count: int,
+        limit: int,
+        offset: int,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class PageVendorSummary(_Model):
+    """Paged response of VendorSummary.
+
+    :ivar items_property: The current page of items. Required.
+    :vartype items_property: list[~credytapi.models.VendorSummary]
+    :ivar total_count: The total count of items. Required.
+    :vartype total_count: int
+    :ivar limit: The number of items to return. Required.
+    :vartype limit: int
+    :ivar offset: The number of items to offset. Required.
+    :vartype offset: int
+    """
+
+    items_property: list["_models.VendorSummary"] = rest_field(
+        name="items", visibility=["read", "create", "update", "delete", "query"], original_tsp_name="items"
+    )
+    """The current page of items. Required."""
+    total_count: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The total count of items. Required."""
+    limit: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to return. Required."""
+    offset: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of items to offset. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        items_property: list["_models.VendorSummary"],
+        total_count: int,
+        limit: int,
+        offset: int,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class PriceValue(_Model):
+    """Defines the value of a price.
+
+    :ivar name: An optional name for the price value e.g. 'Visa Cards'.
+    :vartype name: str
+    :ivar up_to: Upper bound if using tiered pricing.
+    :vartype up_to: int
+    :ivar unit_price: The unit price for unit-based usage pricing.
+    :vartype unit_price: int
+    :ivar volume_rate: The rate for volume-based usage pricing.
+    :vartype volume_rate: int
+    :ivar package_size: Number of volume units per package.
+    :vartype package_size: int
+    :ivar max_amount: Maximum amount charged per event.
+    :vartype max_amount: int
+    :ivar min_amount: Minimum amount charged per event.
+    :vartype min_amount: int
+    """
+
+    name: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """An optional name for the price value e.g. 'Visa Cards'."""
+    up_to: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Upper bound if using tiered pricing."""
+    unit_price: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unit price for unit-based usage pricing."""
+    volume_rate: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The rate for volume-based usage pricing."""
+    package_size: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Number of volume units per package."""
+    max_amount: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Maximum amount charged per event."""
+    min_amount: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Minimum amount charged per event."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        name: Optional[str] = None,
+        up_to: Optional[int] = None,
+        unit_price: Optional[int] = None,
+        volume_rate: Optional[int] = None,
+        package_size: Optional[int] = None,
+        max_amount: Optional[int] = None,
+        min_amount: Optional[int] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
 class ProblemDetails(_Model):
     """RFC 7807-compatible problem details object. Use as the body for error responses with media type
     ``application/problem+json``. See: `https://datatracker.ietf.org/doc/html/rfc7807
@@ -1525,6 +3855,128 @@ class ProblemDetails(_Model):
         status: Optional[int] = None,
         detail: Optional[str] = None,
         instance: Optional[str] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class ProductSubscriberResponse(_Model):
+    """ProductSubscriberResponse.
+
+    :ivar customer_id: The unique identifier of the customer. Required.
+    :vartype customer_id: str
+    :ivar customer_name: The name of the customer. Required.
+    :vartype customer_name: str
+    :ivar external_id: Your external identifier for the customer.
+    :vartype external_id: str
+    :ivar email: The customer's email address.
+    :vartype email: str
+    :ivar subscription_id: The unique identifier of the subscription. Required.
+    :vartype subscription_id: str
+    :ivar subscription_status: The status of the subscription. Required.
+    :vartype subscription_status: str
+    :ivar started_at: When the subscription started. Required.
+    :vartype started_at: ~datetime.datetime
+    :ivar renews_at: When the subscription next renews.
+    :vartype renews_at: ~datetime.datetime
+    :ivar product_rate_plan_id: The ID of the product rate plan the customer is subscribed to.
+     Required.
+    :vartype product_rate_plan_id: str
+    :ivar version: The version of the product rate plan. Required.
+    :vartype version: int
+    """
+
+    customer_id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique identifier of the customer. Required."""
+    customer_name: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The name of the customer. Required."""
+    external_id: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Your external identifier for the customer."""
+    email: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The customer's email address."""
+    subscription_id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique identifier of the subscription. Required."""
+    subscription_status: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The status of the subscription. Required."""
+    started_at: datetime.datetime = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """When the subscription started. Required."""
+    renews_at: Optional[datetime.datetime] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """When the subscription next renews."""
+    product_rate_plan_id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The ID of the product rate plan the customer is subscribed to. Required."""
+    version: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The version of the product rate plan. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        customer_id: str,
+        customer_name: str,
+        subscription_id: str,
+        subscription_status: str,
+        started_at: datetime.datetime,
+        product_rate_plan_id: str,
+        version: int,
+        external_id: Optional[str] = None,
+        email: Optional[str] = None,
+        renews_at: Optional[datetime.datetime] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class ProductVersionReference(_Model):
+    """ProductVersionReference.
+
+    :ivar version: The version of the product. Required.
+    :vartype version: int
+    :ivar created_at: The date and time the version was created. Required.
+    :vartype created_at: ~datetime.datetime
+    :ivar status: The status of the version. Required. Known values are: "draft", "published", and
+     "archived".
+    :vartype status: str or ~credytapi.models.ProductVersionStatus
+    """
+
+    version: int = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The version of the product. Required."""
+    created_at: datetime.datetime = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The date and time the version was created. Required."""
+    status: Union[str, "_models.ProductVersionStatus"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """The status of the version. Required. Known values are: \"draft\", \"published\", and
+     \"archived\"."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        version: int,
+        created_at: datetime.datetime,
+        status: Union[str, "_models.ProductVersionStatus"],
     ) -> None: ...
 
     @overload
@@ -1685,6 +4137,93 @@ class QuoteAssetResponse(_Model):
         super().__init__(*args, **kwargs)
 
 
+class RealTimeBilling(_Model):
+    """Represents a price that applies to usage.
+
+    :ivar type: Required. Default value is "real_time".
+    :vartype type: str
+    """
+
+    type: Literal["real_time"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Required. Default value is \"real_time\"."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.type: Literal["real_time"] = "real_time"
+
+
+class RecurringBilling(_Model):
+    """Represents a price that is billed on a recurring schedule.
+
+    :ivar type: Required. Default value is "recurring".
+    :vartype type: str
+    :ivar recurring: The recurring billing configuration. Required.
+    :vartype recurring: ~credytapi.models.RecurringBillingRecurring
+    """
+
+    type: Literal["recurring"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Required. Default value is \"recurring\"."""
+    recurring: "_models.RecurringBillingRecurring" = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """The recurring billing configuration. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        recurring: "_models.RecurringBillingRecurring",
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.type: Literal["recurring"] = "recurring"
+
+
+class RecurringBillingRecurring(_Model):
+    """RecurringBillingRecurring.
+
+    :ivar interval: The unit of time for the billing cycle. Required. Known values are: "day",
+     "week", "month", and "year".
+    :vartype interval: str or ~credytapi.models.Interval
+    :ivar interval_count: The number of intervals between billings. For example, ``interval:
+     month`` and ``interval_count: 3`` bills every 3 months.
+    :vartype interval_count: int
+    """
+
+    interval: Union[str, "_models.Interval"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unit of time for the billing cycle. Required. Known values are: \"day\", \"week\",
+     \"month\", and \"year\"."""
+    interval_count: Optional[int] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The number of intervals between billings. For example, ``interval: month`` and
+     ``interval_count: 3`` bills every 3 months."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        interval: Union[str, "_models.Interval"],
+        interval_count: Optional[int] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
 class RequiredSubscriptionAction(_Model):
     """RequiredSubscriptionAction.
 
@@ -1710,6 +4249,67 @@ class RequiredSubscriptionAction(_Model):
         *,
         type: Union[str, "_models.RequiredActionType"],
         redirect_url: str,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class SimulateUsageRequest(_Model):
+    """SimulateUsageRequest.
+
+    :ivar events: The usage events. Required.
+    :vartype events: list[~credytapi.models.UsageEvent]
+    """
+
+    events: list["_models.UsageEvent"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The usage events. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        events: list["_models.UsageEvent"],
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class SimulateUsageResponse(_Model):
+    """SimulateUsageResponse.
+
+    :ivar fees: The fees that were calculated for the provided usage events. Required.
+    :vartype fees: list[~credytapi.models.CalculatedFee]
+    :ivar warnings: Warnings if no fees are returned for a given usage event.
+    :vartype warnings: list[str]
+    """
+
+    fees: list["_models.CalculatedFee"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The fees that were calculated for the provided usage events. Required."""
+    warnings: Optional[list[str]] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Warnings if no fees are returned for a given usage event."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        fees: list["_models.CalculatedFee"],
+        warnings: Optional[list[str]] = None,
     ) -> None: ...
 
     @overload
@@ -1754,6 +4354,75 @@ class StartingExchangeRate(_Model):
         source: str,
         rate: Optional[decimal.Decimal] = None,
         inverse_rate: Optional[decimal.Decimal] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class TestWebhookResponse(_Model):
+    """Response for testing a webhook destination.
+
+    :ivar id: The ID of the test event that was created. Required.
+    :vartype id: str
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The ID of the test event that was created. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class Tiering(_Model):
+    """Defines the tiering structure for tiered or bulk pricing models.
+
+    :ivar basis: Basis for tiering—required for tiered and bulk models. Known values are: "unit",
+     "volume", "package", and "custom".
+    :vartype basis: str or ~credytapi.models.TierBasis
+    :ivar period: Cadence for resetting tiers. Defaults to billing cadence for recurring payments.
+     Known values are: "lifetime", "monthly", "quarterly", "yearly", and "custom".
+    :vartype period: str or ~credytapi.models.TierCadence
+    """
+
+    basis: Optional[Union[str, "_models.TierBasis"]] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """Basis for tiering—required for tiered and bulk models. Known values are: \"unit\", \"volume\",
+     \"package\", and \"custom\"."""
+    period: Optional[Union[str, "_models.TierCadence"]] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """Cadence for resetting tiers. Defaults to billing cadence for recurring payments. Known values
+     are: \"lifetime\", \"monthly\", \"quarterly\", \"yearly\", and \"custom\"."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        basis: Optional[Union[str, "_models.TierBasis"]] = None,
+        period: Optional[Union[str, "_models.TierCadence"]] = None,
     ) -> None: ...
 
     @overload
@@ -1896,6 +4565,261 @@ class UpdateCustomerSubscriptionRequest(_Model):
         self,
         *,
         status: Union[Literal[SubscriptionStatus.ACTIVE], Literal[SubscriptionStatus.INACTIVE]],
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class UpdateProductVersionRequest(_Model):
+    """UpdateProductVersionRequest.
+
+    :ivar publish: Whether to publish the product version.
+    :vartype publish: bool
+    :ivar make_default: Whether to make this the default version of the product. Only published
+     versions can be made default.
+    :vartype make_default: bool
+    """
+
+    publish: Optional[bool] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Whether to publish the product version."""
+    make_default: Optional[bool] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Whether to make this the default version of the product. Only published versions can be made
+     default."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        publish: Optional[bool] = None,
+        make_default: Optional[bool] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class UpdateWebhookDestinationRequest(_Model):
+    """Request to update a webhook destination.
+
+    :ivar url: The webhook endpoint URL.
+    :vartype url: str
+    :ivar topics: List of event types (topics) to subscribe to. Use ["*"] for catch-all, or specify
+     individual event types.
+    :vartype topics: list[str]
+    :ivar enabled: Whether the webhook destination is currently enabled.
+    :vartype enabled: bool
+    """
+
+    url: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The webhook endpoint URL."""
+    topics: Optional[list[str]] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """List of event types (topics) to subscribe to. Use [\"*\"] for catch-all, or specify individual
+     event types."""
+    enabled: Optional[bool] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Whether the webhook destination is currently enabled."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        url: Optional[str] = None,
+        topics: Optional[list[str]] = None,
+        enabled: Optional[bool] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class UsageBasedAssetPricing(_Model):
+    """Defines the pricing for billing in a specific asset or currency.
+
+    :ivar asset: The currency or asset of the pricing. Required. Is one of the following types: str
+    :vartype asset: str or str
+    :ivar values_property: The asset denominated prices. Required. Is either a [PriceValue] type or
+     a [DimensionalPrice] type.
+    :vartype values_property: list[~credytapi.models.PriceValue] or
+     list[~credytapi.models.DimensionalPrice]
+    """
+
+    asset: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The currency or asset of the pricing. Required. Is one of the following types: str"""
+    values_property: Union[list["_models.PriceValue"], list["_models.DimensionalPrice"]] = rest_field(
+        name="values", visibility=["read", "create", "update", "delete", "query"], original_tsp_name="values"
+    )
+    """The asset denominated prices. Required. Is either a [PriceValue] type or a [DimensionalPrice]
+     type."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        asset: str,
+        values_property: Union[list["_models.PriceValue"], list["_models.DimensionalPrice"]],
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class UsageBasedPrice(PriceBase):
+    """UsageBasedPrice.
+
+    :ivar id: The unique identifier for the price.
+    :vartype id: str
+    :ivar name: Human-readable name for the price. Required.
+    :vartype name: str
+    :ivar pricing_model: Flat for single price, tiered for multiple tiers, bulk for volume-based
+     pricing, package for bundled services. Known values are: "flat", "tiered", "bulk", and
+     "package".
+    :vartype pricing_model: str or ~credytapi.models.PricingModel
+    :ivar tiering: Tiering rules if pricing model is tiered or bulk.
+    :vartype tiering: ~credytapi.models.Tiering
+    :ivar collection: How and when the charge is collected. Is either a BalanceCollection type or a
+     InvoiceCollection type.
+    :vartype collection: ~credytapi.models.BalanceCollection or ~credytapi.models.InvoiceCollection
+    :ivar funding_destination: Where the funds are collected, e.g. a wallet or custom credit
+     account.
+    :vartype funding_destination: ~credytapi.models.FundingDestination
+    :ivar type: Required. Default value is "usage_based".
+    :vartype type: str
+    :ivar usage_calculation: Usage calculation rules for usage-based pricing only. Required.
+    :vartype usage_calculation: ~credytapi.models.UsageCalculation
+    :ivar billing_model: Defines the billing cadence or nature of the charge. Required. Is one of
+     the following types: OneTimeBilling, RecurringBilling, RealTimeBilling
+    :vartype billing_model: ~credytapi.models.OneTimeBilling or ~credytapi.models.RecurringBilling
+     or ~credytapi.models.RealTimeBilling
+    :ivar pricing: Usage-based pricing in either fiat currencies or custom assets. Required.
+    :vartype pricing: list[~credytapi.models.UsageBasedAssetPricing]
+    """
+
+    type: Literal["usage_based"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Required. Default value is \"usage_based\"."""
+    usage_calculation: "_models.UsageCalculation" = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """Usage calculation rules for usage-based pricing only. Required."""
+    billing_model: "_types.UsageBasedBillingModelVariant" = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """Defines the billing cadence or nature of the charge. Required. Is one of the following types:
+     OneTimeBilling, RecurringBilling, RealTimeBilling"""
+    pricing: list["_models.UsageBasedAssetPricing"] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """Usage-based pricing in either fiat currencies or custom assets. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        name: str,
+        usage_calculation: "_models.UsageCalculation",
+        billing_model: "_types.UsageBasedBillingModelVariant",
+        pricing: list["_models.UsageBasedAssetPricing"],
+        id: Optional[str] = None,  # pylint: disable=redefined-builtin
+        pricing_model: Optional[Union[str, "_models.PricingModel"]] = None,
+        tiering: Optional["_models.Tiering"] = None,
+        collection: Optional["_types.CollectionMethodVariant"] = None,
+        funding_destination: Optional["_models.FundingDestination"] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.type: Literal["usage_based"] = "usage_based"
+
+
+class UsageCalculation(_Model):
+    """Defines how usage is calculated for usage-based pricing.
+
+    :ivar event_type: The type of event to monitor for usage. Required.
+    :vartype event_type: str
+    :ivar usage_type: How usage is measured. Required. Known values are: "unit", "volume",
+     "unit_and_volume", and "custom".
+    :vartype usage_type: str or ~credytapi.models.UsageType
+    :ivar unit_aggregation: The method or custom expression used to aggregate units. Is either a
+     Literal["count"] type or a str type.
+    :vartype unit_aggregation: str or str
+    :ivar volume_field: The field that contains the volume amount.
+    :vartype volume_field: str
+    :ivar volume_aggregation: The expression used to aggregate the volume field. Is either a
+     Literal["sum"] type or a str type.
+    :vartype volume_aggregation: str or str
+    :ivar billable_dimensions: Dimensions to split usage pricing by e.g. ['payment_method'].
+    :vartype billable_dimensions: list[str]
+    :ivar source_reference_field: The field referencing the source object the fee applies to.
+    :vartype source_reference_field: str
+    """
+
+    event_type: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The type of event to monitor for usage. Required."""
+    usage_type: Union[str, "_models.UsageType"] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """How usage is measured. Required. Known values are: \"unit\", \"volume\", \"unit_and_volume\",
+     and \"custom\"."""
+    unit_aggregation: Optional[Union[Literal["count"], str]] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """The method or custom expression used to aggregate units. Is either a Literal[\"count\"] type or
+     a str type."""
+    volume_field: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The field that contains the volume amount."""
+    volume_aggregation: Optional[Union[Literal["sum"], str]] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"]
+    )
+    """The expression used to aggregate the volume field. Is either a Literal[\"sum\"] type or a str
+     type."""
+    billable_dimensions: Optional[list[str]] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Dimensions to split usage pricing by e.g. ['payment_method']."""
+    source_reference_field: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The field referencing the source object the fee applies to."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        event_type: str,
+        usage_type: Union[str, "_models.UsageType"],
+        unit_aggregation: Optional[Union[Literal["count"], str]] = None,
+        volume_field: Optional[str] = None,
+        volume_aggregation: Optional[Union[Literal["sum"], str]] = None,
+        billable_dimensions: Optional[list[str]] = None,
+        source_reference_field: Optional[str] = None,
     ) -> None: ...
 
     @overload
@@ -2056,6 +4980,237 @@ class ValidationProblem(ProblemDetails):
         status: Optional[int] = None,
         detail: Optional[str] = None,
         instance: Optional[str] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class VendorSummary(_Model):
+    """Represents a vendor.
+
+    :ivar id: The unique Credyt identifier for the vendor. Required.
+    :vartype id: str
+    :ivar external_id: Your external identifier for the vendor.
+    :vartype external_id: str
+    :ivar name: The name of the vendor. Required.
+    :vartype name: str
+    :ivar created_at: The date and time the vendor was created. Required.
+    :vartype created_at: ~datetime.datetime
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique Credyt identifier for the vendor. Required."""
+    external_id: Optional[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Your external identifier for the vendor."""
+    name: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The name of the vendor. Required."""
+    created_at: datetime.datetime = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The date and time the vendor was created. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        name: str,
+        created_at: datetime.datetime,
+        external_id: Optional[str] = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class WebhookDestinationWithoutSecret(_Model):
+    """Represents a webhook destination.
+
+    :ivar id: The unique identifier for the webhook destination. Required.
+    :vartype id: str
+    :ivar url: The webhook endpoint URL. Required.
+    :vartype url: str
+    :ivar topics: List of event types (topics) to subscribe to. Use ["*"] for catch-all, or specify
+     individual event types like ["customer.created", "transaction.completed"]. Required.
+    :vartype topics: list[str]
+    :ivar connect: Whether this endpoint should receive events from connected accounts (true) or
+     the platform account (false). Required.
+    :vartype connect: bool
+    :ivar enabled: Whether the webhook destination is currently enabled. Required.
+    :vartype enabled: bool
+    :ivar created_at: The date and time the webhook destination was created. Required.
+    :vartype created_at: ~datetime.datetime
+    :ivar updated_at: The date and time the webhook destination was last updated. Required.
+    :vartype updated_at: ~datetime.datetime
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique identifier for the webhook destination. Required."""
+    url: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The webhook endpoint URL. Required."""
+    topics: list[str] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """List of event types (topics) to subscribe to. Use [\"*\"] for catch-all, or specify individual
+     event types like [\"customer.created\", \"transaction.completed\"]. Required."""
+    connect: bool = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Whether this endpoint should receive events from connected accounts (true) or the platform
+     account (false). Required."""
+    enabled: bool = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Whether the webhook destination is currently enabled. Required."""
+    created_at: datetime.datetime = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The date and time the webhook destination was created. Required."""
+    updated_at: datetime.datetime = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The date and time the webhook destination was last updated. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        url: str,
+        topics: list[str],
+        connect: bool,
+        enabled: bool,
+        created_at: datetime.datetime,
+        updated_at: datetime.datetime,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class WebhookDestination(WebhookDestinationWithoutSecret):
+    """Represents a webhook destination.
+
+    :ivar id: The unique identifier for the webhook destination. Required.
+    :vartype id: str
+    :ivar url: The webhook endpoint URL. Required.
+    :vartype url: str
+    :ivar topics: List of event types (topics) to subscribe to. Use ["*"] for catch-all, or specify
+     individual event types like ["customer.created", "transaction.completed"]. Required.
+    :vartype topics: list[str]
+    :ivar connect: Whether this endpoint should receive events from connected accounts (true) or
+     the platform account (false). Required.
+    :vartype connect: bool
+    :ivar enabled: Whether the webhook destination is currently enabled. Required.
+    :vartype enabled: bool
+    :ivar created_at: The date and time the webhook destination was created. Required.
+    :vartype created_at: ~datetime.datetime
+    :ivar updated_at: The date and time the webhook destination was last updated. Required.
+    :vartype updated_at: ~datetime.datetime
+    :ivar secret: The signing secret for verifying webhook requests. Used to validate that webhooks
+     are sent from Credyt. Required.
+    :vartype secret: str
+    """
+
+    secret: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The signing secret for verifying webhook requests. Used to validate that webhooks are sent from
+     Credyt. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        url: str,
+        topics: list[str],
+        connect: bool,
+        enabled: bool,
+        created_at: datetime.datetime,
+        updated_at: datetime.datetime,
+        secret: str,
+    ) -> None: ...
+
+    @overload
+    def __init__(self, mapping: Mapping[str, Any]) -> None:
+        """
+        :param mapping: raw JSON to initialize the model.
+        :type mapping: Mapping[str, Any]
+        """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+class WebhookEventListItem(_Model):
+    """Webhook event item for list responses.
+
+    :ivar id: The unique identifier for the event. Required.
+    :vartype id: str
+    :ivar destination_id: The ID of the destination this event was sent to. Required.
+    :vartype destination_id: str
+    :ivar topic: The event topic/type. Required.
+    :vartype topic: str
+    :ivar time: The timestamp when the event occurred. Required.
+    :vartype time: ~datetime.datetime
+    :ivar successful_at: The timestamp when the event was successfully delivered, if applicable.
+    :vartype successful_at: ~datetime.datetime
+    :ivar failed_at: The timestamp when the event delivery failed, if applicable.
+    :vartype failed_at: ~datetime.datetime
+    :ivar metadata: Additional metadata about the event.
+    :vartype metadata: dict[str, any]
+    :ivar data: The event payload data. Required.
+    :vartype data: any
+    """
+
+    id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The unique identifier for the event. Required."""
+    destination_id: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The ID of the destination this event was sent to. Required."""
+    topic: str = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The event topic/type. Required."""
+    time: datetime.datetime = rest_field(visibility=["read", "create", "update", "delete", "query"], format="rfc3339")
+    """The timestamp when the event occurred. Required."""
+    successful_at: Optional[datetime.datetime] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The timestamp when the event was successfully delivered, if applicable."""
+    failed_at: Optional[datetime.datetime] = rest_field(
+        visibility=["read", "create", "update", "delete", "query"], format="rfc3339"
+    )
+    """The timestamp when the event delivery failed, if applicable."""
+    metadata: Optional[dict[str, Any]] = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """Additional metadata about the event."""
+    data: Any = rest_field(visibility=["read", "create", "update", "delete", "query"])
+    """The event payload data. Required."""
+
+    @overload
+    def __init__(
+        self,
+        *,
+        id: str,  # pylint: disable=redefined-builtin
+        destination_id: str,
+        topic: str,
+        time: datetime.datetime,
+        data: Any,
+        successful_at: Optional[datetime.datetime] = None,
+        failed_at: Optional[datetime.datetime] = None,
+        metadata: Optional[dict[str, Any]] = None,
     ) -> None: ...
 
     @overload

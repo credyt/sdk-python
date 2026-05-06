@@ -1,5 +1,7 @@
 # Python SDK for Credyt.ai API
 
+- [Package (PyPI)](https://pypi.org/project/credyt-api/)
+
 ## Getting started
 
 ### Prequisites
@@ -11,7 +13,7 @@
 Step into folder where setup.py is then run:
 
 ```bash
-pip install credyt/api-client
+pip install credyt-api
 ```
 
 ### Examples
@@ -28,7 +30,6 @@ def main():
     print(response)
 
 
-# x-ms-original-file: next/Customers_get_Get_a_Customer.json
 if __name__ == "__main__":
     main()
 ```

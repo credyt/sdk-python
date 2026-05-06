@@ -10,18 +10,18 @@ from corehttp.runtime import PipelineClient, policies
 
 from ._configuration import CredytApiClientConfiguration
 from ._utils.serialization import Deserializer, Serializer
-from .billingportal.operations import BillingPortalOperations
 from .operations import (
     AccountsOperations,
     AssetsOperations,
+    BillingPortalOperations,
     CustomersOperations,
     EventsOperations,
     ProductsOperations,
     TopUpsOperations,
+    VendorsOperations,
+    WalletsOperations,
+    WebhooksOperations,
 )
-from .vendors.operations import VendorsOperations
-from .wallets.operations import WalletsOperations
-from .webhooks.operations import WebhooksOperations
 
 
 class CredytApiClient:  # pylint: disable=client-accepts-api-version-keyword,too-many-instance-attributes

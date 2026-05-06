@@ -6,6 +6,10 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ._patch import *  # pylint: disable=unused-wildcard-import
 
+from ._operations import WalletsOperations  # type: ignore
+from ._operations import BillingPortalOperations  # type: ignore
+from ._operations import VendorsOperations  # type: ignore
+from ._operations import WebhooksOperations  # type: ignore
 from ._operations import AssetsOperations  # type: ignore
 from ._operations import ProductsOperations  # type: ignore
 from ._operations import CustomersOperations  # type: ignore
@@ -18,6 +22,10 @@ from ._patch import *
 from ._patch import patch_sdk as _patch_sdk
 
 __all__ = [
+    "WalletsOperations",
+    "BillingPortalOperations",
+    "VendorsOperations",
+    "WebhooksOperations",
     "AssetsOperations",
     "ProductsOperations",
     "CustomersOperations",

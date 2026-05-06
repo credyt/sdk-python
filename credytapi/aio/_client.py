@@ -9,18 +9,18 @@ from corehttp.rest import AsyncHttpResponse, HttpRequest
 from corehttp.runtime import AsyncPipelineClient, policies
 
 from .._utils.serialization import Deserializer, Serializer
-from ..billingportal.aio.operations import BillingPortalOperations
-from ..vendors.aio.operations import VendorsOperations
-from ..wallets.aio.operations import WalletsOperations
-from ..webhooks.aio.operations import WebhooksOperations
 from ._configuration import CredytApiClientConfiguration
 from .operations import (
     AccountsOperations,
     AssetsOperations,
+    BillingPortalOperations,
     CustomersOperations,
     EventsOperations,
     ProductsOperations,
     TopUpsOperations,
+    VendorsOperations,
+    WalletsOperations,
+    WebhooksOperations,
 )
 
 

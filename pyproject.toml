@@ -3,6 +3,11 @@
 requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
+[project.urls]
+Homepage = "https://credyt.ai"
+Documentation = "https://docs.credyt.ai"
+Repository = "https://github.com/credyt/sdk-python"
+
 [project]
 name = "credyt-api"
 authors = [
